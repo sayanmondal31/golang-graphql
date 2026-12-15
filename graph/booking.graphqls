@@ -1,0 +1,26 @@
+enum BookingStatus {
+   PENDING
+   CONFIRMED
+   CANCELLED
+ }
+
+ type Booking {
+     id: ID!
+     title: String!
+     status: BookingStatus!
+     date: String!
+     user: User!
+ }
+
+ extend type Query {
+     bookings: [Booking!]! @auth
+     booking(id: ID!): Booking @auth
+ }
+
+ extend type Mutation {
+     createBooking(title: String!, date: String!): Booking! @auth
+     updateBooking(id: ID!, title: String, status: BookingStatus, date: String): Booking! @auth
+     deleteBooking(id: ID!): Boolean! @auth
+ }
+
+
