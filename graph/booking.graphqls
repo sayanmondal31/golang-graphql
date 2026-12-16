@@ -7,20 +7,27 @@ enum BookingStatus {
  type Booking {
      id: ID!
      title: String!
-     status: BookingStatus!
-     date: String!
      user: User!
  }
 
+ input CreateBookingInput {
+     userId: ID!
+     title: String!
+   
+ }
+
  extend type Query {
-     bookings: [Booking!]! @auth
-     booking(id: ID!): Booking @auth
+     bookings: [Booking!]! 
+     booking(id: ID!): Booking 
  }
 
  extend type Mutation {
-     createBooking(title: String!, date: String!): Booking! @auth
+     createBooking(input: CreateBookingInput!): Booking!
      updateBooking(id: ID!, title: String, status: BookingStatus, date: String): Booking! @auth
      deleteBooking(id: ID!): Boolean! @auth
  }
 
 
+type Subscription {
+     bookngCreated: Booking!
+}

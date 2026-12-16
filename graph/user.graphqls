@@ -17,6 +17,7 @@ input LoginInput {
 
 extend type Mutation {
      login(input: LoginInput!): AuthPayload!
+    
 }
 
 extend type Query{

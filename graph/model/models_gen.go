@@ -15,11 +15,14 @@ type AuthPayload struct {
 }
 
 type Booking struct {
-	ID     string        `json:"id"`
-	Title  string        `json:"title"`
-	Status BookingStatus `json:"status"`
-	Date   string        `json:"date"`
-	User   *User         `json:"user"`
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	User  *User  `json:"user"`
+}
+
+type CreateBookingInput struct {
+	UserID string `json:"userId"`
+	Title  string `json:"title"`
 }
 
 type LoginInput struct {
@@ -31,6 +34,9 @@ type Mutation struct {
 }
 
 type Query struct {
+}
+
+type Subscription struct {
 }
 
 type User struct {

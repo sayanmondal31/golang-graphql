@@ -9,12 +9,25 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/google/uuid"
 	"github.com/sayanmondal31/golang-graphql/graph/model"
 )
 
 // CreateBooking is the resolver for the createBooking field.
-func (r *mutationResolver) CreateBooking(ctx context.Context, title string, date string) (*model.Booking, error) {
-	panic(fmt.Errorf("not implemented: CreateBooking - createBooking"))
+func (r *mutationResolver) CreateBooking(ctx context.Context, input model.CreateBookingInput) (*model.Booking, error) {
+	userId, err := uuid.Parse(input.UserID)
+	if err != nil {
+		return nil, err
+	}
+
+	booking, err := r.BookingService.Create(ctx, input.Title, userId)
+	if err != nil {
+		return nil, err
+	}
+	return &model.Booking{
+		ID:    booking.UserID.String(),
+		Title: booking.Title,
+	}, nil
 }
 
 // UpdateBooking is the resolver for the updateBooking field.
@@ -29,10 +42,40 @@ func (r *mutationResolver) DeleteBooking(ctx context.Context, id string) (bool, 
 
 // Bookings is the resolver for the bookings field.
 func (r *queryResolver) Bookings(ctx context.Context) ([]*model.Booking, error) {
-	panic(fmt.Errorf("not implemented: Bookings - bookings"))
+	bookings, err := r.BookingService.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	var result []*model.Booking
+	for _, booking := range bookings {
+		result = append(result, &model.Booking{
+			ID:    booking.UserID.String(),
+			Title: booking.Title,
+		})
+	}
+
+	return result, nil
 }
 
 // Booking is the resolver for the booking field.
 func (r *queryResolver) Booking(ctx context.Context, id string) (*model.Booking, error) {
-	panic(fmt.Errorf("not implemented: Booking - booking"))
+	booking, err := r.BookingService.Get(ctx, uuid.MustParse(id))
+	if err != nil {
+		return nil, err
+	}
+	return &model.Booking{
+		ID:    booking.UserID.String(),
+		Title: booking.Title,
+	}, nil
 }
+
+// BookngCreated is the resolver for the bookngCreated field.
+func (r *subscriptionResolver) BookngCreated(ctx context.Context) (<-chan *model.Booking, error) {
+	panic(fmt.Errorf("not implemented: BookngCreated - bookngCreated"))
+}
+
+// Subscription returns SubscriptionResolver implementation.
+func (r *Resolver) Subscription() SubscriptionResolver { return &subscriptionResolver{r} }
+
+type subscriptionResolver struct{ *Resolver }

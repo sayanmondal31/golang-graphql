@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"os"
@@ -11,6 +12,9 @@ import (
 	"github.com/99designs/gqlgen/graphql/handler/transport"
 	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/sayanmondal31/golang-graphql/graph"
+	"github.com/sayanmondal31/golang-graphql/repository"
+	"github.com/sayanmondal31/golang-graphql/repository/db"
+	"github.com/sayanmondal31/golang-graphql/service"
 	"github.com/vektah/gqlparser/v2/ast"
 )
 
@@ -22,7 +26,19 @@ func main() {
 		port = defaultPort
 	}
 
-	srv := handler.New(graph.NewExecutableSchema(graph.Config{Resolvers: &graph.Resolver{}}))
+	ctx := context.Background()
+
+	pgxPool, err := repository.NewPool(ctx, os.Getenv("DATABASE_URL"))
+	defer pgxPool.Close()
+	if err != nil {
+		log.Fatalf("Unable to connect to database: %v", err)
+	}
+
+	bookingService := service.NewBookingSerive(db.New(pgxPool))
+
+	srv := handler.New(graph.NewExecutableSchema(graph.Config{Resolvers: &graph.Resolver{
+		BookingService: bookingService,
+	}}))
 
 	srv.AddTransport(transport.Options{})
 	srv.AddTransport(transport.GET{})

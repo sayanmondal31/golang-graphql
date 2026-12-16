@@ -1,4 +1,19 @@
-.PHONY: generate run build tidy clean
+.PHONY: generate run build tidy clean db-up db-down db-shell
+
+DATABASE_URL ?= postgres://postgres:postgres@localhost:5432/graphql_app?sslmode=disable
+export DATABASE_URL
+
+# Start Postgres in the background (data persists in the pgdata volume)
+db-up:
+	docker compose up -d
+
+# Stop Postgres (data is kept)
+db-down:
+	docker compose down
+
+# Open a psql shell inside the container
+db-shell:
+	docker compose exec postgres psql -U postgres -d graphql_app
 
 # Regenerate gqlgen code after editing graph/schema.graphqls
 generate:
@@ -18,3 +33,6 @@ tidy:
 
 clean:
 	rm -rf bin
+
+sqlc:
+	go tool sqlc generate
